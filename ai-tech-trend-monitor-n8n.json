@@ -1,0 +1,326 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "=days",
+              "daysInterval": "={{ 1 }}",
+              "triggerAtHour": "={{ 7 }}",
+              "triggerAtMinute": "={{ 0 }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "399b4c88-8284-4961-b31d-d4d1152a2af7",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://openai.com/news/rss.xml",
+        "options": {
+          "customFields": "Include Only Future Dates"
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        -16
+      ],
+      "id": "63f9ff60-fa88-410f-b24d-3074a4a45a34",
+      "name": "RSS OpenAI"
+    },
+    {
+      "parameters": {
+        "url": "https://aws.amazon.com/blogs/aws/feed/",
+        "options": {
+          "customFields": "Include Only Future Dates"
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        -192
+      ],
+      "id": "bd060390-b4df-4a70-92d2-f97eca471db3",
+      "name": "RSS AWS"
+    },
+    {
+      "parameters": {
+        "url": "https://www.microsoft.com/en-us/research/feed/",
+        "options": {
+          "customFields": "Include Only Future Dates"
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        160
+      ],
+      "id": "eb769590-a48c-42de-b7f6-1c8efbb120bf",
+      "name": "RSS Microsoft AI"
+    },
+    {
+      "parameters": {
+        "url": "https://deepmind.google/blog/feed/basic/",
+        "options": {
+          "customFields": "Include Only Future Dates"
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        320
+      ],
+      "id": "77586350-b960-4efe-b5e5-a17f7fe18e37",
+      "name": "RSS Google AI"
+    },
+    {
+      "parameters": {
+        "url": "https://www.aitrends.com/feed/",
+        "options": {
+          "customFields": "Include Only Future Dates"
+        }
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        480
+      ],
+      "id": "fa261b3e-c3dd-4cd3-8393-0e25b4203767",
+      "name": "RSS AI Trends"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4-turbo",
+          "mode": "list",
+          "cachedResultName": "GPT-4-TURBO"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Sen bir e-ticaret ve AI uzmanısın. Haberleri analiz edip iş etkilerini çıkarıyorsun."
+            },
+            {
+              "content": "=Aşağıdaki 5 haberi seninle paylaşıyorum. Lütfen bu haberlerin tamamını oku ve her biri için ayrı ayrı şu başlıkları kullanarak Türkçe analiz yap:\n\n1. HABER ÖZETİ: (Kısa ve net)\n2. E-TİCARET ETKİSİ: (Bu gelişme e-ticaretçileri nasıl etkiler?)\n3. ÖNEMLİ Mİ: (Stratejik önemi nedir?)\n4. EYLEM: (Bir e-ticaret uzmanı ne yapmalı?)\n\n--- HABERLER ---\n{{ $json.toplu_haberler }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        784,
+        80
+      ],
+      "id": "186b298d-7030-48b2-b75e-32c0596ce2c4",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "IBWHvhStSLrp80fh",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge node'dan gelen tüm verileri al\nconst allItems = $input.all();\nconst result = [];\nconst seenSources = {};\n\n// 1. ADIM: Her kaynaktan 1 tane, toplam 5 haber seç\nfor (const item of allItems) {\n  if (!item.json) continue;\n  \n  const link = (item.json.link || '').toLowerCase();\n  let source = 'Diğer';\n\n  if (link.includes('aws')) source = 'AWS';\n  else if (link.includes('openai')) source = 'OpenAI';\n  else if (link.includes('microsoft')) source = 'Microsoft';\n  else if (link.includes('google')) source = 'Google';\n  else if (link.includes('aitrends')) source = 'AI Trends';\n\n  // Kaynak daha önce eklenmediyse ekle\n  if (source !== 'Diğer' && !seenSources[source]) {\n    seenSources[source] = true;\n    result.push({\n      kaynak: source,\n      baslik: item.json.title,\n      ozet: item.json.contentSnippet || item.json.content || '',\n      link: item.json.link\n    });\n  }\n  if (result.length >= 5) break;\n}\n\n// 2. ADIM: Seçilen haberleri tek bir metin değişkenine (String) çevir\nlet haberMetni = \"\";\n\nresult.forEach((haber, index) => {\n  haberMetni += `--- HABER ${index + 1} (${haber.kaynak}) ---\\n`;\n  haberMetni += `Başlık: ${haber.baslik}\\n`;\n  haberMetni += `İçerik: ${haber.ozet.substring(0, 300)}...\\n`; // Çok uzunsa kısalt\n  haberMetni += `Link: ${haber.link}\\n\\n`;\n});\n\n// Eğer hiç haber yoksa\nif (result.length === 0) haberMetni = \"Güncel haber bulunamadı.\";\n\n// 3. ADIM: OpenAI'a gidecek veriyi hazırla\nreturn [{\n  json: {\n    toplu_haberler: haberMetni\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        80
+      ],
+      "id": "8059be4a-89d0-43a9-830b-6fbcda07dd17",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "chatId": "=479149859",
+        "text": "={{ $json.output[0].content[0].text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        80
+      ],
+      "id": "7164fc40-f098-4a8f-bdd0-97bb8ed19556",
+      "name": "Send a text message",
+      "webhookId": "8ceee77d-808d-40be-b638-5a5e6e370d57",
+      "credentials": {
+        "telegramApi": {
+          "id": "ziA6cUXCkI61CWcE",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        448,
+        48
+      ],
+      "id": "d5326f6c-3b5f-4a95-a71f-b90c48cb8a07",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS OpenAI",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS AWS",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Microsoft AI",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS Google AI",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS AI Trends",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "RSS AWS": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Microsoft AI": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "RSS Google AI": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "RSS AI Trends": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "b8171a04-86e5-4ce2-b4fd-60120b6d854c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a08bbc76de8e5ddca97bc6618e09674530d4ec440fb5b29cb3647d148ca82068"
+  },
+  "id": "b3iCHPgMYla1jfhBUzk37",
+  "tags": []
+}
