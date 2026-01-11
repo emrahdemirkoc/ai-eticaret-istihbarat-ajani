@@ -29,3 +29,8 @@ Sistem tamamen otonom çalışır ve aşağıdaki döngüyü izler:
 
 ---
 *Bu proje n8n ile geliştirilmiştir.*
+---
+## 📞 İletişim & Destek
+Bu proje veya benzer n8n otomasyonları hakkında danışmanlık almak isterseniz:
+👉 **Web Sitemi Ziyaret Edin:** [emrahdemirkoc.com](https://emrahdemirkoc.com)
+📧 **E-posta:** emrahdemirkoc@gmail.com
