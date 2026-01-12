@@ -26,7 +26,17 @@ Sistem tamamen otonom çalışır ve aşağıdaki döngüyü izler:
     * *Girdi:* "AWS Lambda fiyatları düştü."
     * *AI Çıktısı:* "Sunucu maliyetleriniz %20 azalabilir, IT ekibiyle görüşün."
 4.  **📱 Raporlama:** En kritik 5 haber, [Başlık] - [Etki] - [Eylem] formatında Telegram üzerinden yöneticiye iletilir.
+5.  
+## 📊 Örnek Analiz Çıktısı (Sample Report)
+Sistem her sabah 09:00'da tarama yapar ve yöneticiye şu formatta stratejik rapor sunar:
 
+| 📰 Kaynak | 🔔 Haber Özeti | 🧠 Yapay Zeka (Stratejik Yorum) | 🚀 Aksiyon Önerisi |
+| :--- | :--- | :--- | :--- |
+| **OpenAI Blog** | *GPT-4o mini modeli duyuruldu. Daha hızlı ve %60 daha ucuz.* | Bu gelişme, müşteri hizmetleri chatbot maliyetlerimizi yarıya düşürebilir. | Chatbot altyapısını GPT-3.5'ten GPT-4o-mini'ye geçiş için test et. |
+| **Google Search** | *SEO Algoritma Güncellemesi: "Faydalı İçerik" öne çıkıyor.* | E-ticaret ürün açıklamalarında sadece teknik özellik yazanlar sıralama kaybedecek. | Ürün açıklamalarını "kullanıcı deneyimi" odaklı hikayeleştirerek revize et. |
+| **AWS News** | *S3 Depolama fiyatlarında yeni indirim.* | Ürün görsellerini barındırdığımız sunucu maliyetlerinde tasarruf fırsatı. | IT ekibine fatura optimizasyonu için talimat ver. |
+
+> *Not: Bu rapor GPT-4o tarafından %100 otonom olarak oluşturulmuştur.*
 ---
 *Bu proje n8n ile geliştirilmiştir.*
 ---
